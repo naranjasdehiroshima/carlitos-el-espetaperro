@@ -91,6 +91,12 @@ body.portada .bar{display:none}
 .ph{margin:0 0 2.4rem}.ph img{width:100%;display:block}
 .ph figcaption{font-size:.85rem;color:var(--soft);font-style:italic;margin-top:.4rem;text-align:center}
 .prose p{margin:0 0 1.1rem}
+.media{margin:2.6rem 0 0}.media h3{font-family:var(--display);font-weight:500;font-size:1.4rem;text-align:center;margin:0 0 1.2rem}
+.media figure{margin:0 0 2rem}.media audio{width:100%;display:block}
+.media figcaption{font-size:.9rem;color:var(--soft);font-style:italic;margin-top:.5rem;text-align:center}
+#ahm-go{display:block;margin:.6rem auto 0;border:1px solid var(--rule);padding:.45rem 1rem;font-family:var(--display);font-size:.95rem;letter-spacing:.05em}
+#ahm-go:hover{color:var(--accent);border-color:var(--accent)}
+.yt{position:relative;aspect-ratio:16/9;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;align-items:start;margin:2.4rem 0 0}.gal img{width:100%;display:block}
 @media(max-width:600px){.gal{grid-template-columns:1fr}}
 .colo{text-align:center;font-size:.95rem;color:var(--soft)}
@@ -153,6 +159,18 @@ body.portada .bar{display:none}
    <p>Se respetan sus versos, espacios, sangrías, mayúsculas y grafías tal como los dejó.</p>
   </div>
   <div class="prose" id="presentacion"></div>
+  <div class="media">
+   <h3>En la radio y en video</h3>
+   <figure>
+    <audio id="ahm" controls preload="metadata" src="https://archive.org/download/ahm-t-2-e-09-2023-07-10/AHM-T2E09-2023-07-10.mp3#t=3099"></audio>
+    <button type="button" id="ahm-go">▸ Escuchar desde el minuto 51:39</button>
+    <figcaption>Fragmento dedicado a Karlitos Espetaperro en <a href="https://archive.org/details/ahm-t-2-e-09-2023-07-10" target="_blank" rel="noopener"><em>Algo Huele Mal en Dinamarca</em>, T2 E09</a>, de Santiago C. Novaro (La Lengua), emitido el 10 de julio de 2023. Licencia CC BY-NC-SA 4.0.</figcaption>
+   </figure>
+   <figure>
+    <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/fOfgWWhLZKU" title="ESPETAPERRO en el ex TERESA" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <figcaption><a href="https://youtu.be/fOfgWWhLZKU" target="_blank" rel="noopener"><em>ESPETAPERRO en el ex TERESA</em></a>, video de Héctor Carmona.</figcaption>
+   </figure>
+  </div>
   <div class="gal"><img src="img/carlitos-bn.jpg" alt="Carlitos en blanco y negro, en su cuarto"><img src="img/carlitos-cocina.jpg" alt="Carlitos en una cocina, en foto de película de formato medio"><img src="img/carlitos-camara.jpg" alt="Carlitos sentado en el suelo, sonriendo con una cámara en las manos"></div>
   <div class="orn">· · ·</div>
   <figure class="ph"><img src="img/encuadernacion-2007.jpg" alt="Un libro encuadernado a mano, abierto bajo una luz cálida">
@@ -245,6 +263,12 @@ function route(){
   else go(["indice","carlitos","colofon","libro"].includes(h)?h:"portada");
   window.scrollTo(0,0);
 }
+
+/* audio: empezar en 51:39 */
+const AHM=3099, au=$("ahm");
+if(au){let first=true;
+  au.addEventListener("loadedmetadata",()=>{if(first&&au.currentTime<AHM-1){au.currentTime=AHM}first=false});
+  $("ahm-go").addEventListener("click",()=>{au.currentTime=AHM;au.play().catch(()=>{})});}
 addEventListener("hashchange",route); route();
 addEventListener("keydown",e=>{
   if(!document.body.classList.contains("poema")) return;
