@@ -162,8 +162,8 @@ body.portada .bar{display:none}
   <div class="media">
    <h3>En la radio y en video</h3>
    <figure>
-    <audio id="ahm" controls preload="metadata" src="https://archive.org/download/ahm-t-2-e-09-2023-07-10/AHM-T2E09-2023-07-10.mp3#t=3099"></audio>
-    <button type="button" id="ahm-go">▸ Escuchar desde el minuto 51:39</button>
+    <audio id="ahm" controls preload="metadata" src="https://archive.org/download/ahm-t-2-e-09-2023-07-10/AHM-T2E09-2023-07-10.mp3#t=3096"></audio>
+    <button type="button" id="ahm-go">▸ Escuchar desde el minuto 51:36</button>
     <figcaption>Fragmento dedicado a Karlitos Espetaperro en <a href="https://archive.org/details/ahm-t-2-e-09-2023-07-10" target="_blank" rel="noopener"><em>Algo Huele Mal en Dinamarca</em>, T2 E09</a>, de Santiago C. Novaro (La Lengua), emitido el 10 de julio de 2023. Licencia CC BY-NC-SA 4.0.</figcaption>
    </figure>
    <figure>
@@ -264,8 +264,8 @@ function route(){
   window.scrollTo(0,0);
 }
 
-/* audio: empezar en 51:39 */
-const AHM=3099, au=$("ahm");
+/* audio: empezar en 51:36 */
+const AHM=3096, au=$("ahm");
 if(au){let first=true;
   au.addEventListener("loadedmetadata",()=>{if(first&&au.currentTime<AHM-1){au.currentTime=AHM}first=false});
   $("ahm-go").addEventListener("click",()=>{au.currentTime=AHM;au.play().catch(()=>{})});}
