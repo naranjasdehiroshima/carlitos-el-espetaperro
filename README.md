@@ -6,6 +6,7 @@ https://www.deviantart.com/el-espetaperro
 - `index.html`: la web-libro (portada, índice, lector poema a poema, Carlitos, colofón, libro completo imprimible).
 - `poemas.js`: los 133 poemas, ordenados por sus carpetas (Cuentos con humo, Guardabrisa Evo, Pavesa,
   Miranda lucerna, Orian et Jade, Otros) y los poemas sueltos por fecha. Cada uno enlaza a su original.
+- `carlitos-el-espetaperro-poemas.pdf`: el libro maquetado en A5 para descargar.
 - `img/`: fotos.
 
 Para añadir una presentación, escribe el HTML en `"presentacion":""` al final de `poemas.js`.
