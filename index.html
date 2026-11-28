@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlitos El Espetaperro · Poemas</title>
+<meta name="description" content="Poemas de Carlitos El Espetaperro (2007–2016). Edición digital en homenaje.">
+<meta name="author" content="Carlitos El Espetaperro">
+<meta property="og:title" content="Carlitos El Espetaperro · Poemas">
+<meta property="og:description" content="Edición digital de su obra poética, 2007–2016.">
+<meta property="og:image" content="img/carlitos-taller.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3ede2; --paper2:#ebe3d4; --ink:#2b2520; --soft:#7a6e62; --rule:#d6cbb8;
+  --accent:#7d2e2a; --dark:#1b1714;
+  --serif:"EB Garamond", Garamond, "Times New Roman", serif;
+  --display:"Cormorant Garamond", "EB Garamond", Garamond, serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+body{font-size:19px;line-height:1.55}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.view{display:none}.view.on{display:block}
+
+/* ---------- barra ---------- */
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:.7rem 1.4rem;background:rgba(243,237,226,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);
+  font-family:var(--display);font-size:1.05rem;letter-spacing:.04em}
+.bar a{text-decoration:none}
+.bar nav{display:flex;gap:1.3rem}
+.bar nav a{color:var(--soft)} .bar nav a:hover,.bar nav a.cur{color:var(--accent)}
+body.portada .bar{display:none}
+
+/* ---------- portada ---------- */
+#v-portada{min-height:100vh;background:var(--dark);color:#efe6d6}
+.cover{display:grid;grid-template-columns:1.25fr 1fr;min-height:100vh}
+.cover figure{margin:0;position:relative;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:60% 50%;display:block;filter:saturate(.9)}
+.cover figure::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,var(--dark))}
+.cover .t{display:flex;flex-direction:column;justify-content:center;padding:4rem 3.5rem}
+.cover .k{font-family:var(--display);letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:#b9a98f}
+.cover h1{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,5vw,4.6rem);line-height:1.02;margin:.6rem 0 0}
+.cover h1 i{display:block;font-size:.62em;color:#d9b38a}
+.cover .y{margin:1.6rem 0 2.6rem;color:#b9a98f;font-style:italic}
+.cover .go{align-self:flex-start;border:1px solid #6f6152;padding:.7rem 1.6rem;font-family:var(--display);
+  letter-spacing:.2em;text-transform:uppercase;font-size:.85rem;text-decoration:none;transition:.2s}
+.cover .go:hover{background:#efe6d6;color:var(--dark)}
+.cover .more{margin-top:1.4rem;display:flex;gap:1.4rem;font-size:.95rem;color:#b9a98f}
+.cover .more a{text-decoration:none;border-bottom:1px solid #4d4339}
+@media (max-width:820px){.cover{grid-template-columns:1fr}.cover figure{height:56vh}
+  .cover figure::after{background:linear-gradient(180deg,transparent 55%,var(--dark))}.cover .t{padding:2rem 1.6rem 3rem}}
+
+/* ---------- páginas ---------- */
+.page{max-width:44rem;margin:0 auto;padding:3.5rem 1.6rem 6rem}
+.page h2{font-family:var(--display);font-weight:400;font-size:2.4rem;margin:0 0 .3rem;text-align:center}
+.lede{text-align:center;color:var(--soft);font-style:italic;margin:0 0 3rem}
+.orn{text-align:center;color:var(--accent);letter-spacing:.6em;margin:2.6rem 0}
+
+/* índice */
+.sec{margin:0 0 2.8rem}
+.sec h3{font-family:var(--display);font-weight:500;font-size:1.45rem;margin:0 0 .2rem;letter-spacing:.03em}
+.sec h3 small{font-weight:400;color:var(--soft);font-size:.8em;font-style:italic;margin-left:.4rem}
+.sec h4{font-family:var(--display);font-weight:400;color:var(--soft);font-size:1.05rem;letter-spacing:.2em;margin:1.4rem 0 .3rem}
+.toc{list-style:none;margin:.6rem 0 0;padding:0}
+.toc li a{display:flex;align-items:baseline;gap:.5rem;text-decoration:none;padding:.18rem 0}
+.toc li a .ti{flex:none;max-width:80%}
+.toc li a .dots{flex:1;border-bottom:1px dotted #bfb29d;transform:translateY(-.3em)}
+.toc li a .n{flex:none;color:var(--soft);font-size:.85em;font-variant-numeric:oldstyle-nums}
+.toc li a:hover .ti{color:var(--accent)}
+
+/* lector */
+.reader{max-width:40rem;margin:0 auto;padding:3.2rem 1.6rem 3rem;min-height:calc(100vh - 3.2rem);display:flex;flex-direction:column}
+.reader .where{text-align:center;font-family:var(--display);letter-spacing:.3em;text-transform:uppercase;font-size:.78rem;color:var(--soft)}
+.reader h2{font-family:var(--display);font-weight:500;font-size:2.1rem;text-align:center;margin:.5rem 0 2.4rem;line-height:1.15}
+.poem{white-space:pre-wrap;font-size:1.12rem;line-height:1.62;margin:0 auto;width:fit-content;max-width:100%;overflow-wrap:anywhere;flex:1}
+.poem strong{font-weight:500}
+.note{margin:2rem 0 0;padding:.8rem 1rem;border-left:2px solid var(--accent);background:var(--paper2);font-size:.92rem;color:var(--soft)}
+.meta{display:flex;justify-content:center;gap:1rem;color:var(--soft);font-size:.88rem;margin-top:3rem;font-style:italic}
+.meta a{color:var(--soft)}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-family:var(--display);font-size:1.05rem}
+.pager a{text-decoration:none;max-width:45%}
+.pager a small{display:block;color:var(--soft);letter-spacing:.2em;text-transform:uppercase;font-size:.68rem}
+.pager a:hover{color:var(--accent)}
+.pager .r{text-align:right;margin-left:auto}
+
+/* Carlitos / colofón */
+.ph{margin:0 0 2.4rem}.ph img{width:100%;display:block}
+.ph figcaption{font-size:.85rem;color:var(--soft);font-style:italic;margin-top:.4rem;text-align:center}
+.prose p{margin:0 0 1.1rem}
+.colo{text-align:center;font-size:.95rem;color:var(--soft)}
+.colo p{margin:.4rem 0}
+
+/* libro completo (también impresión) */
+#v-libro .poem-b{page-break-before:always;break-before:page;padding:3rem 0}
+#v-libro .poem-b h2{font-size:1.7rem;margin-bottom:1.6rem}
+#v-libro .sec-t{page-break-before:always;break-before:page;text-align:center;padding:30vh 0 0}
+#v-libro .sec-t h2{font-size:2.8rem}
+.printbtn{display:block;margin:0 auto 2rem;border:1px solid var(--rule);padding:.5rem 1.2rem;font-family:var(--display);letter-spacing:.15em;text-transform:uppercase;font-size:.8rem}
+@media print{
+  @page{size:A5;margin:18mm 16mm}
+  body{background:#fff;font-size:11pt}
+  .bar,.printbtn,.pager{display:none!important}
+  .view{display:none!important} #v-libro{display:block!important}
+  #v-libro .sec-t{padding-top:35%}
+  .poem{font-size:12pt}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="#/">Carlitos El Espetaperro</a>
+  <nav><a href="#/indice" data-n="indice">Índice</a><a href="#/carlitos" data-n="carlitos">Carlitos</a><a href="#/libro" data-n="libro">Libro completo</a></nav>
+</header>
+
+<section id="v-portada" class="view">
+  <div class="cover">
+    <figure><img src="img/carlitos-taller.jpg" alt="Carlitos en su taller de encuadernación, bajo la lámpara"></figure>
+    <div class="t">
+      <div class="k">Poemas</div>
+      <h1>Carlitos<i>El Espetaperro</i></h1>
+      <div class="y" id="cover-years"></div>
+      <a class="go" href="#/indice">Abrir el libro</a>
+      <div class="more"><a href="#/carlitos">Sobre Carlitos</a><a href="#/libro">Leer de corrido</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-indice" class="view"><div class="page">
+  <h2>Índice</h2>
+  <p class="lede" id="idx-lede"></p>
+  <div id="toc"></div>
+  <div class="orn">· · ·</div>
+  <ul class="toc"><li><a href="#/carlitos"><span class="ti">Carlitos</span><span class="dots"></span></a></li>
+  <li><a href="#/colofon"><span class="ti">Colofón</span><span class="dots"></span></a></li></ul>
+</div></section>
+
+<section id="v-poema" class="view"><article class="reader" id="reader"></article></section>
+
+<section id="v-carlitos" class="view"><div class="page">
+  <figure class="ph"><img src="img/carlitos.jpg" alt="Carlitos sonriendo frente a un muro de cantera"></figure>
+  <h2>Carlitos</h2>
+  <p class="lede">El Espetaperro</p>
+  <div class="prose" id="presentacion"></div>
+  <div class="orn">· · ·</div>
+  <figure class="ph"><img src="img/encuadernacion-2007.jpg" alt="Un libro encuadernado a mano, abierto bajo una luz cálida">
+    <figcaption>«Un mío ensayo encuadernístico», 2007. Foto de Ana Matey, compartida por Carlitos en su galería.</figcaption></figure>
+  <p style="text-align:center"><a href="#/indice">Ir a los poemas</a></p>
+</div></section>
+
+<section id="v-colofon" class="view"><div class="page colo">
+  <h2>Colofón</h2>
+  <div class="orn">· · ·</div>
+  <p>Todos los poemas son de <strong>Carlitos El Espetaperro</strong>.</p>
+  <p>Los publicó entre <span id="c-y"></span> en su galería de DeviantArt,<br>
+  <a href="https://www.deviantart.com/el-espetaperro">deviantart.com/el-espetaperro</a>, de donde se tomaron para esta edición.</p>
+  <p>Se respetan sus versos, espacios, sangrías y grafías tal como los dejó,<br>y el orden de sus carpetas: <span id="c-sec"></span>.</p>
+  <p>Cada poema enlaza a su publicación original.</p>
+  <div class="orn">· · ·</div>
+  <p>Edición digital en su memoria, al cuidado de Kino.</p>
+  <p>Ciudad de México, 2026.</p>
+</div></section>
+
+<section id="v-libro" class="view"><div class="page">
+  <button class="printbtn" onclick="window.print()">Imprimir / guardar como PDF</button>
+  <div id="libro"></div>
+</div></section>
+
+<script src="poemas.js"></script>
+<script>
+(function(){
+const L=window.LIBRO, S=L.sections;
+const flat=[]; S.forEach(s=>s.poems.forEach(p=>flat.push({p,s})));
+const bySlug={}; flat.forEach((x,i)=>bySlug[x.p.slug]=i);
+const years=flat.map(x=>x.p.date).filter(Boolean).map(d=>d.slice(0,4)).sort();
+const y0=years[0], y1=years[years.length-1];
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fdate=d=>{if(!d)return"";const[a,m,dd]=d.split("-");return `${+dd} de ${MES[+m-1]} de ${a}`};
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+
+$("cover-years").textContent=`${y0} – ${y1}`;
+$("idx-lede").textContent=`${new Set(flat.map(x=>x.p.id)).size} poemas · ${y0}–${y1}`;
+$("c-y").textContent=`${y0} y ${y1}`;
+$("c-sec").innerHTML=S.filter(s=>s.slug!=="sueltos").map(s=>`<em>${esc(s.name)}</em>`).join(", ")+", y los poemas sueltos en orden de publicación";
+if(L.presentacion) $("presentacion").innerHTML=L.presentacion; else $("presentacion").style.display="none";
+
+/* índice */
+let n=0, toc="";
+S.forEach(s=>{
+  toc+=`<div class="sec"><h3>${esc(s.name)} <small>${s.poems.length} ${s.poems.length==1?"poema":"poemas"}</small></h3>`;
+  let lastY=null, open=false;
+  s.poems.forEach(p=>{
+    n++;
+    if(s.slug==="sueltos"){const y=(p.date||"").slice(0,4); if(y!==lastY){ if(open) toc+="</ul>"; toc+=`<h4>${y}</h4><ul class="toc">`; open=true; lastY=y;}}
+    else if(!open){toc+=`<ul class="toc">`;open=true}
+    toc+=`<li><a href="#/p/${p.slug}"><span class="ti">${esc(p.title)}</span><span class="dots"></span><span class="n">${n}</span></a></li>`;
+  });
+  if(open) toc+="</ul>"; toc+="</div>";
+});
+$("toc").innerHTML=toc;
+
+/* libro completo */
+let lb=`<div style="text-align:center;padding:20vh 0 0"><h2 style="font-size:3rem">Carlitos<br><i style="font-size:.6em;color:var(--accent)">El Espetaperro</i></h2><p class="lede">Poemas · ${y0}–${y1}</p></div>`;
+S.forEach(s=>{
+  lb+=`<div class="sec-t"><h2>${esc(s.name)}</h2></div>`;
+  s.poems.forEach(p=>{lb+=`<div class="poem-b"><h2 style="text-align:center;font-family:var(--display);font-weight:500">${esc(p.title)}</h2><div class="poem">${p.text}</div>${p.incomplete?'<p class="note">Fragmento: el texto completo de este poema no es visible sin sesión en DeviantArt.</p>':""}</div>`});
+});
+$("libro").innerHTML=lb;
+
+/* lector */
+function showPoem(slug){
+  const i=bySlug[slug]; if(i===undefined) return go("indice");
+  const {p,s}=flat[i], prev=flat[i-1], next=flat[i+1];
+  $("reader").innerHTML=`<div class="where">${esc(s.name)}</div><h2>${esc(p.title)}</h2>
+   <div class="poem">${p.text}</div>
+   ${p.incomplete?'<p class="note">Este poema está marcado como contenido sensible en DeviantArt y solo se ve completo con sesión iniciada; aquí aparece el fragmento visible. <a href="'+p.url+'">Ver el original</a>.</p>':""}
+   <div class="meta"><span>${fdate(p.date)}</span><span>·</span><a href="${p.url}" target="_blank" rel="noopener">original</a></div>
+   <div class="pager">${prev?`<a href="#/p/${prev.p.slug}"><small>anterior</small>${esc(prev.p.title)}</a>`:'<a href="#/indice"><small>volver</small>Índice</a>'}
+   ${next?`<a class="r" href="#/p/${next.p.slug}"><small>siguiente</small>${esc(next.p.title)}</a>`:'<a class="r" href="#/colofon"><small>fin</small>Colofón</a>'}</div>`;
+  document.title=`${p.title} · Carlitos El Espetaperro`;
+}
+function go(v){
+  document.querySelectorAll(".view").forEach(e=>e.classList.remove("on"));
+  $("v-"+v).classList.add("on");
+  document.body.className=v;
+  document.querySelectorAll(".bar nav a").forEach(a=>a.classList.toggle("cur",a.dataset.n===v));
+  if(v!=="poema") document.title="Carlitos El Espetaperro · Poemas";
+}
+function route(){
+  const h=location.hash.replace(/^#\/?/,"");
+  if(h.startsWith("p/")){go("poema");showPoem(decodeURIComponent(h.slice(2)))}
+  else go(["indice","carlitos","colofon","libro"].includes(h)?h:"portada");
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route); route();
+addEventListener("keydown",e=>{
+  if(!document.body.classList.contains("poema")) return;
+  const a=e.key==="ArrowRight"?".pager a.r":e.key==="ArrowLeft"?".pager a:not(.r)":null;
+  if(a){const el=document.querySelector(a); if(el) location.hash=el.getAttribute("href")}
+});
+let tx=null;
+addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener("touchend",e=>{if(tx==null||!document.body.classList.contains("poema"))return;const d=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(d)>80){const el=document.querySelector(d<0?".pager a.r":".pager a:not(.r)"); if(el) location.hash=el.getAttribute("href")}},{passive:true});
+})();
+</script>
+</body>
+</html>
