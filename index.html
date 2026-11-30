@@ -110,9 +110,14 @@ body.portada .bar{display:none}
 .rd-ctl{display:flex;gap:.3rem}
 .rd-ctl button,#rd-close{color:#efe6d6;width:44px;height:44px;border-radius:50%;font-size:1rem}
 .rd-ctl button:hover,#rd-close:hover{background:#3a322b}
+#rd-shuf{color:#6f6152!important;font-size:1.15rem}#rd-shuf[aria-pressed=true]{color:#d9b38a!important}
 #rd-play{background:#7d2e2a}#rd-play:hover{background:#94403a}
 .rd-follow{font-size:.82rem;color:#b9a98f;display:flex;gap:.35rem;align-items:center;cursor:pointer}
 .rd-count{font-size:.78rem;color:#8f826f;font-variant-numeric:tabular-nums}
+#rd-mus{color:#d9b38a;width:44px;height:44px;border-radius:50%;font-size:1.1rem}#rd-mus:hover{background:#3a322b}
+#rd-mus[aria-pressed=false]{color:#6f6152;text-decoration:line-through}
+.rd-cred{position:absolute;right:1.2rem;bottom:.35rem;font-size:.68rem;font-style:italic;color:#8f826f;pointer-events:none}
+@media(max-width:640px){.rd-cred{display:none}#rd-mus{width:40px;height:40px}}
 .rd-bar{height:3px;background:#3a322b}.rd-bar i{display:block;height:100%;width:0;background:#d9b38a}
 body.radio-on{padding-bottom:5.5rem}
 @media(max-width:640px){.rd-k,.rd-count{display:none}.rd-in{gap:.4rem;padding:.55rem .8rem}.rd-now{min-width:0}.rd-now a{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -220,6 +225,7 @@ body.radio-on{padding-bottom:5.5rem}
   <a href="https://www.deviantart.com/el-espetaperro">deviantart.com/el-espetaperro</a>, de donde se tomaron para esta edición.</p>
   <p>Se conservan sus carpetas (<span id="c-sec"></span>) y el orden de publicación,<br>y sus versos, espacios, sangrías y grafías tal como los dejó.</p>
   <p>Cada poema enlaza a su publicación original.</p>
+  <p>Música del Modo Radio: J. S. Bach, <em>Variaciones Goldberg</em>, BWV 988, por Kimiko Ishizaka (<a href="https://opengoldbergvariations.org/">Open Goldberg Variations</a>, dominio público CC0), desde <a href="https://archive.org/details/OpenGoldbergVariations">archive.org</a>.<br>Las lecturas de los poemas son voz sintética.</p>
   <p><a href="carlitos-el-espetaperro-poemas.pdf" download>Descargar el libro en PDF</a> (A5, 282 páginas)</p>
   <div class="orn">· · ·</div>
   <p>Edición digital en su memoria, al cuidado de Kino.</p>
@@ -239,13 +245,17 @@ body.radio-on{padding-bottom:5.5rem}
       <button type="button" id="rd-prev" aria-label="Poema anterior">⏮</button>
       <button type="button" id="rd-play" aria-label="Pausa">❚❚</button>
       <button type="button" id="rd-next" aria-label="Poema siguiente">⏭</button>
+      <button type="button" id="rd-shuf" aria-pressed="false" title="Orden aleatorio">⤮</button>
     </div>
     <label class="rd-follow"><input type="checkbox" id="rd-follow" checked> seguir el texto</label>
     <span id="rd-count" class="rd-count"></span>
+    <button type="button" id="rd-mus" aria-pressed="true" title="Música de fondo: J. S. Bach, Variaciones Goldberg, por Kimiko Ishizaka (Open Goldberg Variations, dominio público)">♪</button>
     <button type="button" id="rd-close" aria-label="Cerrar la radio">✕</button>
   </div>
   <div class="rd-bar"><i id="rd-prog"></i></div>
   <audio id="rd-audio" preload="auto"></audio>
+  <audio id="rd-music" preload="none" crossorigin="anonymous"></audio>
+  <div class="rd-cred" id="rd-cred"></div>
 </div>
 <script src="poemas.js"></script>
 <script src="grabaciones.js"></script>
@@ -347,21 +357,23 @@ document.addEventListener("click",e=>{
 addEventListener("hashchange",stopTTS);
 
 /* ---------- Modo Radio Espetaperro ---------- */
-const R={list:[],i:0,on:false};
+const R={list:[],i:0,on:false,order:[],pos:0,shuf:false};
 {const seen=new Set(); flat.forEach(x=>{ if(x.p.audio && !seen.has(x.p.id)){seen.add(x.p.id);R.list.push(x)} });}
+R.order=R.list.map((_,k)=>k);
 const ra=$("rd-audio");
+function shuffled(first){const a=R.list.map((_,k)=>k).filter(k=>k!==first);for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return [first,...a]}
 function rdShow(){
   const {p,s}=R.list[R.i];
   $("rd-title").textContent=p.title; $("rd-title").href="#/p/"+p.slug;
-  $("rd-sec").textContent=s.name; $("rd-count").textContent=`${R.i+1} / ${R.list.length}`;
+  $("rd-sec").textContent=s.name; $("rd-count").textContent=`${R.pos+1} / ${R.list.length}`;
   if("mediaSession" in navigator){
     try{navigator.mediaSession.metadata=new MediaMetadata({title:p.title,artist:"Carlitos El Espetaperro",album:s.name,
       artwork:[{src:"img/carlitos-taller.jpg",sizes:"1800x1200",type:"image/jpeg"}]});}catch(e){}
   }
 }
-function rdPlay(i){
+function rdPlay(pos){
   if(!R.list.length) return;
-  R.i=(i+R.list.length)%R.list.length; R.on=true;
+  R.pos=(pos+R.list.length)%R.list.length; R.i=R.order[R.pos]; R.on=true;
   stopTTS(); document.querySelectorAll(".listen audio").forEach(a=>a.pause());
   $("radio").hidden=false; document.body.classList.add("radio-on");
   ra.src=R.list[R.i].p.audio; ra.play().catch(()=>{}); rdShow();
@@ -373,25 +385,66 @@ function rdStart(from){
     const slug=decodeURIComponent(location.hash.replace(/^#\/?p\//,""));
     const k=R.list.findIndex(x=>x.p.slug===slug); if(k>=0) i=k;
   }
-  rdPlay(i);
+  if(R.shuf){R.order=shuffled(i); rdPlay(0)} else {R.order=R.list.map((_,k)=>k); rdPlay(i)}
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".radio-open"); if(b) rdStart(b.dataset.from)});
 $("rd-play").onclick=()=>{ if(ra.paused){ra.play().catch(()=>{})} else ra.pause() };
-$("rd-prev").onclick=()=>{ if(ra.currentTime>3){ra.currentTime=0} else rdPlay(R.i-1) };
-$("rd-next").onclick=()=>rdPlay(R.i+1);
+$("rd-prev").onclick=()=>{ if(ra.currentTime>3){ra.currentTime=0} else rdPlay(R.pos-1) };
+$("rd-next").onclick=()=>rdPlay(R.pos+1);
+$("rd-shuf").onclick=()=>{
+  R.shuf=!R.shuf; $("rd-shuf").setAttribute("aria-pressed",R.shuf);
+  R.order=R.shuf?shuffled(R.i):R.list.map((_,k)=>k); R.pos=R.order.indexOf(R.i); rdShow();
+};
 $("rd-close").onclick=()=>{ra.pause(); R.on=false; $("radio").hidden=true; document.body.classList.remove("radio-on")};
 ra.addEventListener("play",()=>{$("rd-play").textContent="❚❚";$("rd-play").setAttribute("aria-label","Pausa")});
 ra.addEventListener("pause",()=>{$("rd-play").textContent="▶";$("rd-play").setAttribute("aria-label","Reproducir")});
 ra.addEventListener("timeupdate",()=>{ if(ra.duration) $("rd-prog").style.width=(ra.currentTime/ra.duration*100)+"%" });
-ra.addEventListener("ended",()=>{ if(R.i+1<R.list.length) setTimeout(()=>rdPlay(R.i+1),1600); else {$("rd-play").textContent="▶"} });
+ra.addEventListener("ended",()=>{ if(R.pos+1<R.list.length) setTimeout(()=>rdPlay(R.pos+1),1600); else if(R.shuf){R.order=shuffled(R.order[0]);setTimeout(()=>rdPlay(0),1600)} else {$("rd-play").textContent="▶"} });
 if("mediaSession" in navigator){
   try{
     navigator.mediaSession.setActionHandler("play",()=>ra.play());
     navigator.mediaSession.setActionHandler("pause",()=>ra.pause());
-    navigator.mediaSession.setActionHandler("previoustrack",()=>rdPlay(R.i-1));
-    navigator.mediaSession.setActionHandler("nexttrack",()=>rdPlay(R.i+1));
+    navigator.mediaSession.setActionHandler("previoustrack",()=>rdPlay(R.pos-1));
+    navigator.mediaSession.setActionHandler("nexttrack",()=>rdPlay(R.pos+1));
   }catch(e){}
 }
+/* música de fondo: Open Goldberg Variations (CC0), desde archive.org */
+const MUS=[
+  {src:"https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.mp3",t:"Aria"},
+  {src:"https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2014%20Variatio%2013%20a%202%20Clav..mp3",t:"Variación 13"},
+  {src:"https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-22Variatio21CanoneAllaSettima.mp3",t:"Variación 21"},
+  {src:"https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-26Variatio25A2Clav..mp3",t:"Variación 25"},
+  {src:"https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-31AriaDaCapoEFine.mp3",t:"Aria da capo"}
+];
+const M={el:$("rd-music"),i:0,on:true,ctx:null,gain:null};
+const LOW=.11, MID=.32;   // bajo la voz · entre poemas
+function musInit(){
+  if(M.ctx) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    M.ctx=new AC(); const src=M.ctx.createMediaElementSource(M.el);
+    M.gain=M.ctx.createGain(); M.gain.gain.value=0; src.connect(M.gain).connect(M.ctx.destination);
+  }catch(e){M.ctx=null}
+}
+function musLevel(v,secs){
+  if(M.gain){const g=M.gain.gain,t=M.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+(secs||1.2))}
+  else M.el.volume=v;
+}
+function musLoad(){M.el.src=MUS[M.i].src; $("rd-cred").textContent="♪ Bach, Variaciones Goldberg · "+MUS[M.i].t+" · Kimiko Ishizaka (CC0)"}
+function musStart(){
+  if(!M.on) return; musInit(); if(M.ctx&&M.ctx.state==="suspended") M.ctx.resume();
+  if(!M.el.src) musLoad();
+  if(M.el.paused) M.el.play().catch(()=>{});
+}
+M.el.addEventListener("ended",()=>{M.i=(M.i+1)%MUS.length; musLoad(); M.el.play().catch(()=>{})});
+$("rd-mus").onclick=()=>{
+  M.on=!M.on; $("rd-mus").setAttribute("aria-pressed",M.on);
+  if(M.on){musStart(); musLevel(ra.paused?MID:LOW)} else {musLevel(0,.6); setTimeout(()=>M.el.pause(),700); $("rd-cred").textContent=""}
+};
+ra.addEventListener("play",()=>{musStart(); musLevel(LOW,.8)});
+ra.addEventListener("pause",()=>{ if(!ra.ended){musLevel(0,1); setTimeout(()=>{if(ra.paused&&!ra.ended)M.el.pause()},1100)} });
+ra.addEventListener("ended",()=>musLevel(MID,1.2));
+$("rd-close").addEventListener("click",()=>{musLevel(0,.6); setTimeout(()=>M.el.pause(),700)});
 /* si alguien usa el reproductor de un poema o el botón Escuchar, la radio se pausa */
 document.addEventListener("play",e=>{ if(e.target!==ra && e.target.closest && e.target.closest(".listen")) ra.pause() },true);
 document.addEventListener("click",e=>{ if(e.target.closest(".tts")) ra.pause() },true);
