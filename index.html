@@ -94,6 +94,15 @@ body.portada .bar{display:none}
 .pager a:hover{color:var(--accent)}
 .pager .r{text-align:right;margin-left:auto}
 
+/* grabar */
+.grab-h{font-family:var(--display);font-weight:500;font-size:1.4rem;margin:2.2rem 0 .8rem}
+.grab-steps{padding-left:1.3rem}.grab-steps li{margin:0 0 .9rem}
+.grab-btn{display:inline-block;border:1px solid var(--accent);color:var(--accent);text-decoration:none;padding:.6rem 1.4rem;font-family:var(--display);letter-spacing:.08em;font-size:1.05rem}
+.grab-btn:hover{background:var(--accent);color:var(--paper)}
+.grab-count{text-align:center;font-style:italic;color:var(--soft)}
+.grab-list .st{flex:none;font-size:.82em;font-style:italic;color:var(--soft)}
+.grab-list .st.real{color:var(--accent);font-style:normal}
+.lee-link{font-size:.78rem;color:var(--soft)}
 /* radio */
 .radio-open{font-family:var(--display);color:var(--soft);letter-spacing:.04em}
 .bar nav .radio-open{font-size:1.05rem}.bar nav .radio-open:hover{color:var(--accent)}
@@ -161,7 +170,7 @@ body.radio-on{padding-bottom:5.5rem}
 <body>
 <header class="bar">
   <a href="#/">Carlitos El Espetaperro</a>
-  <nav><a href="#/indice" data-n="indice">Índice</a><a href="#/carlitos" data-n="carlitos">Carlitos</a><a href="#/libro" data-n="libro">Libro completo</a><a href="carlitos-el-espetaperro-poemas.pdf" download>PDF</a><button type="button" class="radio-open" data-from="start">Radio</button></nav>
+  <nav><a href="#/indice" data-n="indice">Índice</a><a href="#/carlitos" data-n="carlitos">Carlitos</a><a href="#/libro" data-n="libro">Libro completo</a><a href="#/grabar" data-n="grabar">Lee un poema</a><a href="carlitos-el-espetaperro-poemas.pdf" download>PDF</a><button type="button" class="radio-open" data-from="start">Radio</button></nav>
 </header>
 
 <section id="v-portada" class="view">
@@ -217,7 +226,26 @@ body.radio-on{padding-bottom:5.5rem}
   <div class="orn">· · ·</div>
   <figure class="ph"><img src="img/encuadernacion-2007.jpg" alt="Un libro encuadernado a mano, abierto bajo una luz cálida">
     <figcaption>«Un mío ensayo encuadernístico», 2007. Foto de Ana Matey, compartida por Carlitos en su galería.</figcaption></figure>
-  <p style="text-align:center"><a href="#/indice">Ir a los poemas</a></p>
+  <p style="text-align:center"><a href="#/indice">Ir a los poemas</a> · <a href="#/grabar">Lee un poema de Carlitos</a></p>
+</div></section>
+
+<section id="v-grabar" class="view"><div class="page">
+  <h2>Lee un poema de Carlitos</h2>
+  <p class="lede">Para que sus poemas suenen con voces de quienes lo quisieron</p>
+  <div class="prose">
+   <p>Por ahora los poemas de este libro se escuchan con una voz sintética. La idea es ir sustituyéndola, poema a poema, por las voces de sus amigos y de quien quiera sumarse. Cada poema grabado aparecerá con el nombre de quien lo lee, también en el Modo Radio.</p>
+   <p class="grab-count" id="grab-count"></p>
+   <h3 class="grab-h">Cómo participar</h3>
+   <ol class="grab-steps">
+    <li><strong>Elige un poema</strong> en la <a href="https://docs.google.com/spreadsheets/d/1GddCuHo2NEka3gifF4_ZRF1sVNCBhYxEOx-Z_GFTFok/edit" target="_blank" rel="noopener">hoja de grabaciones</a>: busca uno que esté «Libre», escribe tu nombre en «Quién lo lee» y cambia el estado a «Apartado», para que nadie más lo tome.</li>
+    <li><strong>Grábalo</strong> con el celular, en un lugar silencioso, con el teléfono a un palmo de la boca. Lee primero el título y luego el poema, con calma y sin música de fondo. Sirve cualquier formato (m4a, mp3, wav…).</li>
+    <li><strong>Compártelo:</strong> súbelo a Google Drive o a donde prefieras, pega el enlace en «Enlace al audio» y cambia el estado a «Grabado».</li>
+   </ol>
+   <p style="text-align:center;margin-top:2rem"><a class="grab-btn" href="https://docs.google.com/spreadsheets/d/1GddCuHo2NEka3gifF4_ZRF1sVNCBhYxEOx-Z_GFTFok/edit" target="_blank" rel="noopener">Abrir la hoja de grabaciones</a></p>
+  </div>
+  <div class="orn">· · ·</div>
+  <h3 class="grab-h" style="text-align:center">Los poemas</h3>
+  <ul class="toc grab-list" id="grab-list"></ul>
 </div></section>
 
 <section id="v-colofon" class="view"><div class="page colo">
@@ -305,13 +333,23 @@ S.forEach(s=>{
 $("libro").innerHTML=lb;
 
 /* lector */
+/* ---------- página "Lee un poema" ---------- */
+{
+  const seen=new Set(); let html="", real=0, n=0;
+  flat.forEach(({p,s})=>{ if(seen.has(p.id)) return; seen.add(p.id); n++;
+    const st=p.lector?`<span class="st real">lee ${esc(p.lector)}</span>`:`<span class="st">${p.audio?"voz sintética":"sin audio"}</span>`;
+    if(p.lector) real++;
+    html+=`<li><a href="#/p/${p.slug}"><span class="ti">${esc(p.title)}</span><span class="dots"></span>${st}</a></li>`; });
+  $("grab-list").innerHTML=html;
+  $("grab-count").textContent = real ? `${real} de ${n} poemas ya se escuchan con la voz de alguien que los leyó.` : `Todavía ninguno de los ${n} poemas tiene una voz real. Puedes ser la primera o el primero.`;
+}
 /* ---------- escuchar ---------- */
 const TTS="speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 let ttsOn=false;
 function listenHTML(p){
   if(p.audio){
     return `<div class="listen"><audio controls preload="none" src="${esc(p.audio)}"></audio>
-      ${p.lector?`<div class="lector">Lee ${esc(p.lector)}</div>`:p.etiqueta?`<div class="lector">${esc(p.etiqueta)}</div>`:""}</div>`;
+      ${p.lector?`<div class="lector">Lee ${esc(p.lector)}</div>`:p.etiqueta?`<div class="lector">${esc(p.etiqueta)} · <a class="lee-link" href="#/grabar">¿lo lees tú?</a></div>`:""}</div>`;
   }
   if(!TTS) return "";
   return `<div class="listen"><button type="button" class="tts" data-slug="${esc(p.slug)}" aria-pressed="false">
@@ -484,7 +522,7 @@ function go(v){
 function route(){
   const h=location.hash.replace(/^#\/?/,"");
   if(h.startsWith("p/")){go("poema");showPoem(decodeURIComponent(h.slice(2)))}
-  else go(["indice","carlitos","colofon","libro"].includes(h)?h:"portada");
+  else go(["indice","carlitos","colofon","libro","grabar"].includes(h)?h:"portada");
   window.scrollTo(0,0);
 }
 
