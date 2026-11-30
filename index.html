@@ -76,6 +76,13 @@ body.portada .bar{display:none}
 .reader{max-width:40rem;margin:0 auto;padding:3.2rem 1.6rem 3rem;min-height:calc(100vh - 3.2rem);display:flex;flex-direction:column}
 .reader .where{text-align:center;font-family:var(--display);letter-spacing:.3em;text-transform:uppercase;font-size:.78rem;color:var(--soft)}
 .reader h2{font-family:var(--display);font-weight:500;font-size:2.1rem;text-align:center;margin:.5rem 0 2.4rem;line-height:1.15}
+.listen{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin:-1.2rem 0 2.2rem}
+.listen audio{width:min(100%,22rem)}
+.tts{border:1px solid var(--rule);border-radius:2rem;padding:.4rem 1.1rem;font-family:var(--display);font-size:1rem;letter-spacing:.05em;color:var(--soft);transition:.2s}
+.tts:hover,.tts[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.tts:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tts .ic{font-size:.8em}
+.lector{font-size:.78rem;font-style:italic;color:var(--soft)}
 .poem{white-space:pre-wrap;font-size:1.12rem;line-height:1.62;margin:0 auto;width:fit-content;max-width:100%;overflow-wrap:anywhere;flex:1}
 .poem strong{font-weight:500}
 .note{margin:2rem 0 0;padding:.8rem 1rem;border-left:2px solid var(--accent);background:var(--paper2);font-size:.92rem;color:var(--soft)}
@@ -111,7 +118,7 @@ body.portada .bar{display:none}
 @media print{
   @page{size:A5;margin:18mm 16mm}
   body{background:#fff;font-size:11pt}
-  .bar,.printbtn,.pager{display:none!important}
+  .bar,.printbtn,.pager,.listen{display:none!important}
   .view{display:none!important} #v-libro{display:block!important}
   #v-libro .sec-t{padding-top:35%}
   .poem{font-size:12pt}
@@ -198,9 +205,11 @@ body.portada .bar{display:none}
 </div></section>
 
 <script src="poemas.js"></script>
+<script src="grabaciones.js"></script>
 <script>
 (function(){
-const L=window.LIBRO, S=L.sections;
+const L=window.LIBRO, S=L.sections, G=window.GRABACIONES||{};
+S.forEach(s=>s.poems.forEach(p=>{const g=G[p.slug]; if(g){p.audio=g.audio; p.lector=g.lector; p.etiqueta=g.etiqueta}}));
 const flat=[]; S.forEach(s=>s.poems.forEach(p=>flat.push({p,s})));
 const bySlug={}; flat.forEach((x,i)=>bySlug[x.p.slug]=i);
 const years=flat.map(x=>x.p.date).filter(Boolean).map(d=>d.slice(0,4)).sort();
@@ -239,10 +248,66 @@ S.forEach(s=>{
 $("libro").innerHTML=lb;
 
 /* lector */
+/* ---------- escuchar ---------- */
+const TTS="speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let ttsOn=false;
+function listenHTML(p){
+  if(p.audio){
+    return `<div class="listen"><audio controls preload="none" src="${esc(p.audio)}"></audio>
+      ${p.lector?`<div class="lector">Lee ${esc(p.lector)}</div>`:p.etiqueta?`<div class="lector">${esc(p.etiqueta)}</div>`:""}</div>`;
+  }
+  if(!TTS) return "";
+  return `<div class="listen"><button type="button" class="tts" data-slug="${esc(p.slug)}" aria-pressed="false">
+    <span class="ic">▸</span> <span class="lb">Escuchar</span></button>
+    <div class="lector">voz automática del navegador</div></div>`;
+}
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  const pref=["es-MX","es-US","es-419","es-ES"];
+  for(const l of pref){const v=vs.find(v=>v.lang.replace("_","-")===l&&/natural|neural|premium|enhanced|google/i.test(v.name))||vs.find(v=>v.lang.replace("_","-")===l); if(v) return v;}
+  return vs[0]||null;
+}
+if(TTS){speechSynthesis.getVoices(); speechSynthesis.addEventListener?.("voiceschanged",()=>{});}
+function stopTTS(){
+  if(!TTS) return; ttsOn=false; speechSynthesis.cancel();
+  document.querySelectorAll(".tts").forEach(b=>{b.setAttribute("aria-pressed","false");b.querySelector(".ic").textContent="▸";b.querySelector(".lb").textContent="Escuchar"});
+  document.querySelectorAll(".poem .reading").forEach(e=>e.classList.remove("reading"));
+}
+function plain(h){const d=document.createElement("div");d.innerHTML=h.replace(/&nbsp;/g," ");return d.textContent.replace(/\s+/g," ").trim()}
+function speakPoem(p,btn){
+  stopTTS(); ttsOn=true;
+  btn.setAttribute("aria-pressed","true"); btn.querySelector(".ic").textContent="■"; btn.querySelector(".lb").textContent="Detener";
+  const voice=pickVoice();
+  // un enunciado por verso: el navegador hace una pausa natural entre versos
+  const lines=p.text.split("\n").map(plain);
+  const q=[{t:p.title,pause:true}];
+  let blank=0;
+  lines.forEach(t=>{ if(!t){blank++;return} q.push({t,stanza:blank>0}); blank=0; });
+  let k=0;
+  const next=()=>{
+    if(!ttsOn) return;
+    if(k>=q.length){stopTTS();return}
+    const it=q[k++]; const u=new SpeechSynthesisUtterance(it.t);
+    if(voice){u.voice=voice;u.lang=voice.lang}else u.lang="es-MX";
+    u.rate=.88; u.pitch=1;
+    u.onend=()=>setTimeout(next,(it.pause||it.stanza)?650:120);
+    u.onerror=()=>stopTTS();
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".tts"); if(!b) return;
+  if(b.getAttribute("aria-pressed")==="true"){stopTTS();return}
+  const i=bySlug[b.dataset.slug]; if(i!==undefined) speakPoem(flat[i].p,b);
+});
+addEventListener("hashchange",stopTTS);
+addEventListener("pagehide",stopTTS);
 function showPoem(slug){
   const i=bySlug[slug]; if(i===undefined) return go("indice");
   const {p,s}=flat[i], prev=flat[i-1], next=flat[i+1];
   $("reader").innerHTML=`<div class="where">${esc(s.name)}</div><h2>${esc(p.title)}</h2>
+   ${listenHTML(p)}
    <div class="poem">${p.text}</div>
    ${p.incomplete?'<p class="note">Este poema está marcado como contenido sensible en DeviantArt y solo se ve completo con sesión iniciada; aquí aparece el fragmento visible. <a href="'+p.url+'">Ver el original</a>.</p>':""}
    <div class="meta"><span>${fdate(p.date)}</span><span>·</span><a href="${p.url}" target="_blank" rel="noopener">original</a></div>

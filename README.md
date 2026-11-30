@@ -12,3 +12,7 @@ https://www.deviantart.com/el-espetaperro
 Para añadir una presentación, escribe el HTML en `"presentacion":""` al final de `poemas.js`.
 
 Publicar en GitHub Pages: sube estos archivos a un repositorio y activa Settings → Pages → Deploy from branch → main / root.
+
+## Escuchar los poemas
+Cada poema tiene un botón "Escuchar" que lo lee con la voz del navegador (en español de México si el dispositivo la tiene).
+Para poner grabaciones reales: sube el audio a `audio/` y añádelo en `grabaciones.js`; ese poema mostrará la grabación y el nombre de quien lee.
