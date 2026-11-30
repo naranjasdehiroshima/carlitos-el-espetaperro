@@ -134,6 +134,8 @@ window.GRABACIONES = {
   "bahias": { audio: "audio/bahias.mp3", etiqueta: "voz sintética" },
   "el-cielo": { audio: "audio/el-cielo.mp3", etiqueta: "voz sintética" },
   "aliento": { audio: "audio/aliento.mp3", etiqueta: "voz sintética" },
+  "fragilidad": { audio: "audio/fragilidad.mp3", etiqueta: "voz sintética" },
+  "probable": { audio: "audio/probable.mp3", etiqueta: "voz sintética" },
   "llevo-jardines-en-las-manos": { audio: "audio/llevo-jardines-en-las-manos.mp3", etiqueta: "voz sintética" },
   "cruzando-calles": { audio: "audio/cruzando-calles.mp3", etiqueta: "voz sintética" },
   "extranho": { audio: "audio/extranho.mp3", etiqueta: "voz sintética" },
