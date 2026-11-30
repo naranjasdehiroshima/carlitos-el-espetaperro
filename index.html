@@ -94,6 +94,31 @@ body.portada .bar{display:none}
 .pager a:hover{color:var(--accent)}
 .pager .r{text-align:right;margin-left:auto}
 
+/* radio */
+.radio-open{font-family:var(--display);color:var(--soft);letter-spacing:.04em}
+.bar nav .radio-open{font-size:1.05rem}.bar nav .radio-open:hover{color:var(--accent)}
+.radio-big{margin-top:1.6rem;align-self:flex-start;border:1px solid #6f6152;color:#efe6d6;padding:.6rem 1.3rem;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.radio-big:hover{background:#7d2e2a;border-color:#7d2e2a}
+.radio-pill{border:1px solid var(--rule);border-radius:2rem;padding:.45rem 1.2rem;font-size:1rem}
+.radio-pill:hover{color:var(--accent);border-color:var(--accent)}
+.radio{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1b1714;color:#efe6d6;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+.rd-in{max-width:60rem;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.65rem 1.2rem;flex-wrap:wrap}
+.rd-k{font-family:var(--display);letter-spacing:.25em;text-transform:uppercase;font-size:.72rem;color:#d9b38a}
+.rd-now{flex:1;min-width:10rem;display:flex;flex-direction:column;line-height:1.2}
+.rd-now a{font-family:var(--display);font-size:1.2rem;text-decoration:none;color:#efe6d6}
+.rd-now span{font-size:.8rem;font-style:italic;color:#b9a98f}
+.rd-ctl{display:flex;gap:.3rem}
+.rd-ctl button,#rd-close{color:#efe6d6;width:44px;height:44px;border-radius:50%;font-size:1rem}
+.rd-ctl button:hover,#rd-close:hover{background:#3a322b}
+#rd-play{background:#7d2e2a}#rd-play:hover{background:#94403a}
+.rd-follow{font-size:.82rem;color:#b9a98f;display:flex;gap:.35rem;align-items:center;cursor:pointer}
+.rd-count{font-size:.78rem;color:#8f826f;font-variant-numeric:tabular-nums}
+.rd-bar{height:3px;background:#3a322b}.rd-bar i{display:block;height:100%;width:0;background:#d9b38a}
+body.radio-on{padding-bottom:5.5rem}
+@media(max-width:640px){.rd-k,.rd-count{display:none}.rd-in{gap:.4rem;padding:.55rem .8rem}.rd-now{min-width:0}.rd-now a{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .rd-ctl{gap:0}.rd-ctl button,#rd-close{width:40px;height:40px}.rd-follow{order:5;width:100%;justify-content:center;margin-top:-.2rem}
+ .bar{flex-wrap:wrap;justify-content:center;gap:.3rem;padding:.55rem .8rem}.bar nav{gap:.9rem;font-size:.95rem;flex-wrap:wrap;justify-content:center}.bar nav .radio-open{font-size:.95rem}}
+@media print{.radio{display:none!important}}
 /* Carlitos / colofón */
 .ph{margin:0 0 2.4rem}.ph img{width:100%;display:block}
 .ph figcaption{font-size:.85rem;color:var(--soft);font-style:italic;margin-top:.4rem;text-align:center}
@@ -128,7 +153,7 @@ body.portada .bar{display:none}
 <body>
 <header class="bar">
   <a href="#/">Carlitos El Espetaperro</a>
-  <nav><a href="#/indice" data-n="indice">Índice</a><a href="#/carlitos" data-n="carlitos">Carlitos</a><a href="#/libro" data-n="libro">Libro completo</a><a href="carlitos-el-espetaperro-poemas.pdf" download>PDF</a></nav>
+  <nav><a href="#/indice" data-n="indice">Índice</a><a href="#/carlitos" data-n="carlitos">Carlitos</a><a href="#/libro" data-n="libro">Libro completo</a><a href="carlitos-el-espetaperro-poemas.pdf" download>PDF</a><button type="button" class="radio-open" data-from="start">Radio</button></nav>
 </header>
 
 <section id="v-portada" class="view">
@@ -140,6 +165,7 @@ body.portada .bar{display:none}
       <div class="y"><span id="cover-years"></span><br><span style="font-style:normal;font-size:.85em;letter-spacing:.04em">Carlos Tejeda Martínez · 1982 – 2023</span></div>
       <a class="go" href="#/indice">Abrir el libro</a>
       <div class="more"><a href="#/carlitos">Sobre Carlitos</a><a href="#/libro">Leer de corrido</a><a href="carlitos-el-espetaperro-poemas.pdf" download>Descargar PDF</a></div>
+      <button type="button" class="radio-open radio-big" data-from="start">◉ Modo Radio Espetaperro</button>
     </div>
   </div>
 </section>
@@ -147,6 +173,7 @@ body.portada .bar{display:none}
 <section id="v-indice" class="view"><div class="page">
   <h2>Índice</h2>
   <p class="lede" id="idx-lede"></p>
+  <p style="text-align:center;margin:-1.6rem 0 2.6rem"><button type="button" class="radio-open radio-pill" data-from="start">◉ Modo Radio Espetaperro</button></p>
   <div id="toc"></div>
   <div class="orn">· · ·</div>
   <ul class="toc"><li><a href="#/carlitos"><span class="ti">Carlos Tejeda Martínez · Nota a esta edición</span><span class="dots"></span></a></li>
@@ -204,6 +231,22 @@ body.portada .bar{display:none}
   <div id="libro"></div>
 </div></section>
 
+<div id="radio" class="radio" hidden>
+  <div class="rd-in">
+    <div class="rd-k">◉ Radio Espetaperro</div>
+    <div class="rd-now"><a id="rd-title" href="#/"></a><span id="rd-sec"></span></div>
+    <div class="rd-ctl">
+      <button type="button" id="rd-prev" aria-label="Poema anterior">⏮</button>
+      <button type="button" id="rd-play" aria-label="Pausa">❚❚</button>
+      <button type="button" id="rd-next" aria-label="Poema siguiente">⏭</button>
+    </div>
+    <label class="rd-follow"><input type="checkbox" id="rd-follow" checked> seguir el texto</label>
+    <span id="rd-count" class="rd-count"></span>
+    <button type="button" id="rd-close" aria-label="Cerrar la radio">✕</button>
+  </div>
+  <div class="rd-bar"><i id="rd-prog"></i></div>
+  <audio id="rd-audio" preload="auto"></audio>
+</div>
 <script src="poemas.js"></script>
 <script src="grabaciones.js"></script>
 <script>
@@ -302,6 +345,57 @@ document.addEventListener("click",e=>{
   const i=bySlug[b.dataset.slug]; if(i!==undefined) speakPoem(flat[i].p,b);
 });
 addEventListener("hashchange",stopTTS);
+
+/* ---------- Modo Radio Espetaperro ---------- */
+const R={list:[],i:0,on:false};
+{const seen=new Set(); flat.forEach(x=>{ if(x.p.audio && !seen.has(x.p.id)){seen.add(x.p.id);R.list.push(x)} });}
+const ra=$("rd-audio");
+function rdShow(){
+  const {p,s}=R.list[R.i];
+  $("rd-title").textContent=p.title; $("rd-title").href="#/p/"+p.slug;
+  $("rd-sec").textContent=s.name; $("rd-count").textContent=`${R.i+1} / ${R.list.length}`;
+  if("mediaSession" in navigator){
+    try{navigator.mediaSession.metadata=new MediaMetadata({title:p.title,artist:"Carlitos El Espetaperro",album:s.name,
+      artwork:[{src:"img/carlitos-taller.jpg",sizes:"1800x1200",type:"image/jpeg"}]});}catch(e){}
+  }
+}
+function rdPlay(i){
+  if(!R.list.length) return;
+  R.i=(i+R.list.length)%R.list.length; R.on=true;
+  stopTTS(); document.querySelectorAll(".listen audio").forEach(a=>a.pause());
+  $("radio").hidden=false; document.body.classList.add("radio-on");
+  ra.src=R.list[R.i].p.audio; ra.play().catch(()=>{}); rdShow();
+  if($("rd-follow").checked){ const want="#/p/"+R.list[R.i].p.slug; if(location.hash!==want){R.nav=true; location.hash=want} }
+}
+function rdStart(from){
+  let i=0;
+  if(from!=="start" && document.body.classList.contains("poema")){
+    const slug=decodeURIComponent(location.hash.replace(/^#\/?p\//,""));
+    const k=R.list.findIndex(x=>x.p.slug===slug); if(k>=0) i=k;
+  }
+  rdPlay(i);
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".radio-open"); if(b) rdStart(b.dataset.from)});
+$("rd-play").onclick=()=>{ if(ra.paused){ra.play().catch(()=>{})} else ra.pause() };
+$("rd-prev").onclick=()=>{ if(ra.currentTime>3){ra.currentTime=0} else rdPlay(R.i-1) };
+$("rd-next").onclick=()=>rdPlay(R.i+1);
+$("rd-close").onclick=()=>{ra.pause(); R.on=false; $("radio").hidden=true; document.body.classList.remove("radio-on")};
+ra.addEventListener("play",()=>{$("rd-play").textContent="❚❚";$("rd-play").setAttribute("aria-label","Pausa")});
+ra.addEventListener("pause",()=>{$("rd-play").textContent="▶";$("rd-play").setAttribute("aria-label","Reproducir")});
+ra.addEventListener("timeupdate",()=>{ if(ra.duration) $("rd-prog").style.width=(ra.currentTime/ra.duration*100)+"%" });
+ra.addEventListener("ended",()=>{ if(R.i+1<R.list.length) setTimeout(()=>rdPlay(R.i+1),1600); else {$("rd-play").textContent="▶"} });
+if("mediaSession" in navigator){
+  try{
+    navigator.mediaSession.setActionHandler("play",()=>ra.play());
+    navigator.mediaSession.setActionHandler("pause",()=>ra.pause());
+    navigator.mediaSession.setActionHandler("previoustrack",()=>rdPlay(R.i-1));
+    navigator.mediaSession.setActionHandler("nexttrack",()=>rdPlay(R.i+1));
+  }catch(e){}
+}
+/* si alguien usa el reproductor de un poema o el botón Escuchar, la radio se pausa */
+document.addEventListener("play",e=>{ if(e.target!==ra && e.target.closest && e.target.closest(".listen")) ra.pause() },true);
+document.addEventListener("click",e=>{ if(e.target.closest(".tts")) ra.pause() },true);
+if(!R.list.length) document.querySelectorAll(".radio-open").forEach(b=>b.hidden=true);
 addEventListener("pagehide",stopTTS);
 function showPoem(slug){
   const i=bySlug[slug]; if(i===undefined) return go("indice");
